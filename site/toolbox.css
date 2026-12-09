@@ -148,3 +148,5 @@ svg.figure .faint { stroke: var(--border); }
 .card strong { display: block; color: var(--link); margin-bottom: 2px; }
 .card span { font-size: 13.5px; color: var(--muted); }
 footer.foot { border-top: 1px solid var(--border); padding: 14px 0 30px; font-size: 13px; color: var(--muted); }
+footer.foot button.linklike { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit;
+  text-decoration: underline; cursor: pointer; }

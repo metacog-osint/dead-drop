@@ -6,11 +6,14 @@
      TB.results(container, items)   fills a results grid: items are {k, v, u?, cls?} (label, value, unit, ok|warn|alarm)
      TB.table(container, head, rows)  a table of text cells; rows are arrays
      TB.message(id, text, kind)     shows an error or info line (kind "error" | "info"); empty text hides it
-     TB.fix(x, n)                   x.toFixed(n), or an en dash when x is not finite
+     TB.fix(x, n)                   x.toFixed(n), or an en dash when x is not finite; never "-0.0"
      TB.save(key, obj) / TB.load(key)  keep a tool's inputs in this browser (localStorage), nowhere else
+     TB.forget()                    removes every input TB.save kept; returns how many, or -1 if storage is blocked
      TB.copyJSON(obj)               copies obj as JSON to the clipboard
      TB.time(isoOrDate, opts)       a time in the viewer's chosen zone, zone named (TicTime.format)
-     TB.ready(fn)                   runs fn once the page has loaded */
+     TB.ready(fn)                   runs fn once the page has loaded
+   It also adds two lines to every page's footer: that inputs are remembered in this browser, with a button that
+   forgets them, and, on a page with a Leaflet map, what the map tiles tell OpenStreetMap. */
 (function () {
   "use strict";
   function $(id) { return document.getElementById(id); }
@@ -64,12 +67,26 @@
     m.className = "msg " + (kind || "error");
     m.hidden = !text;
   }
-  function fix(x, n) { return (typeof x === "number" && isFinite(x)) ? x.toFixed(n) : "–"; }
+  function fix(x, n) {
+    if (!(typeof x === "number" && isFinite(x))) return "–";
+    var s = x.toFixed(n);
+    return /^-0(\.0+)?$/.test(s) ? s.slice(1) : s;      // a value that rounds to zero prints without a minus sign
+  }
   function save(key, obj) {
     try { localStorage.setItem("deaddrop:" + key, JSON.stringify(obj)); return true; } catch (e) { return false; }
   }
   function load(key) {
     try { var s = localStorage.getItem("deaddrop:" + key); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+  }
+  function forget() {
+    var gone = 0;
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("deaddrop:") === 0) { localStorage.removeItem(k); gone++; }
+      }
+    } catch (e) { return -1; }
+    return gone;
   }
   function copyJSON(obj) {
     var s = JSON.stringify(obj, null, 2);
@@ -89,6 +106,22 @@
     var ts = $("time-settings");
     if (ts && window.TicTime) window.TicTime.mountSettings(ts);
   });
+  // Every page ends with <footer class="foot"><div class="wrap">...</div></footer>.
+  ready(function () {
+    var foot = document.querySelector("footer.foot .wrap");
+    if (!foot) return;
+    if (document.querySelector("script[src*='leaflet']")) {
+      foot.appendChild(el("span", { class: "foot-note" }, [" The map loads its tiles from OpenStreetMap for the " +
+        "area you view, so that service sees the area and your IP address."]));
+    }
+    var btn = el("button", { type: "button", class: "linklike", text: "Forget them" });
+    btn.addEventListener("click", function () {
+      if (forget() < 0) { btn.textContent = "This browser would not clear them"; return; }
+      location.reload();
+    });
+    foot.appendChild(el("span", { class: "foot-note" },
+      [" Your inputs on these tools are remembered in this browser and nowhere else. ", btn]));
+  });
   window.TB = { $: $, num: num, el: el, clear: clear, results: results, table: table, message: message, fix: fix,
-    save: save, load: load, copyJSON: copyJSON, time: time, ready: ready };
+    save: save, load: load, forget: forget, copyJSON: copyJSON, time: time, ready: ready };
 })();

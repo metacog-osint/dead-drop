@@ -23,7 +23,9 @@
     var rs = R_EARTH + altitudeKm;
     var el = elevationDeg * D2R;
     var nadir = Math.asin((ro / rs) * Math.cos(el));            // eta: angle at the satellite, off nadir
-    var central = Math.PI / 2 - el - nadir;                       // lambda: Earth central angle
+    // lambda: Earth central angle. Overhead it is exactly 0, but the subtraction can leave about -1e-17, which
+    // would print as "-0.0 km"; it is never negative, so it is clamped.
+    var central = Math.max(0, Math.PI / 2 - el - nadir);
     var range = Math.sqrt(ro * ro + rs * rs - 2 * ro * rs * Math.cos(central));
     var horizonRange = Math.sqrt(rs * rs - ro * ro);              // range at 0 deg elevation
     var oneWayMs = range / C_KM_S * 1000;

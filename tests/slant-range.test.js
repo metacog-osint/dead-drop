@@ -34,3 +34,16 @@ test("slant range: rejects impossible inputs", () => {
   assert.throws(() => compute(550, -1, 0));
   assert.throws(() => compute(1, 45, 2));
 });
+
+test("slant range: overhead, the ground range and central angle are zero, never negative", () => {
+  // At 90 deg the central angle is 90 - 90 - asin(0) = 0. Left unclamped, the subtraction gave about -9e-18 rad,
+  // which printed as "-0.0 km" and "-0.000 deg".
+  for (const alt of [35786, 550, 20200]) {
+    const r = compute(alt, 90, 0);
+    assert.ok(r.groundRangeKm >= 0 && !Object.is(r.groundRangeKm, -0), `ground range at ${alt} km: ${r.groundRangeKm}`);
+    assert.ok(r.centralAngleDeg >= 0 && !Object.is(r.centralAngleDeg, -0), `central angle at ${alt} km`);
+    assert.equal(r.groundRangeKm.toFixed(1), "0.0");
+    assert.equal(r.centralAngleDeg.toFixed(3), "0.000");
+    near(r.slantRangeKm, alt, 1e-6, "overhead range is the altitude");
+  }
+});
