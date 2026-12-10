@@ -1,13 +1,15 @@
 /* Read many timestamps, one per line, and give each as one UTC instant. Formats, each read strictly:
      ISO 8601 / RFC 3339       2025-10-26T14:30:00Z, 2025-10-26 14:30, 2025-10-26T14:30:00.250-05:00, 20251026T143000Z
      Unix time                 9 to 11 digits = seconds (1973 to 5138), 12 to 14 digits = milliseconds; decimals allowed
-     Month names               26 Oct 2025 14:30 UTC, Oct 26, 2025 2:30 pm, Sun, 26 Oct 2025 14:30:00 +0000 (RFC 5322)
+     Month names               26 Oct 2025 14:30 UTC, Oct 26, 2025 2:30 pm, Sun, 26 Oct 2025 14:30:00 +0000 (RFC 5322);
+                               here only, the obsolete US zones of RFC 5322 section 4.3 (EST, EDT, CST, CDT, MST,
+                               MDT, PST, PDT) are read as their fixed offsets, with a note
      Numeric dates             26/10/2025 14:30 or 10/26/2025 14:30: day-first or month-first as chosen; a reading
                                that is only possible one way (a first number over 12) is used and said so
      Military date-time group  261430ZOCT25 = day 26, 14:30, zone Z (UTC), October 2025; lettered zones A-Z without J
    A line with no zone of its own is read as a clock in the chosen source zone (IANA), through ./timezone.js, which
    also reports times that a clock change skips or repeats. A line that cannot be read is returned with the reason;
-   it is never dropped. References: ISO 8601-1:2019; RFC 3339; RFC 5322 section 3.3; the military time-zone letters of
+   it is never dropped. A seconds value of 60 (a leap second) is refused with that reason. References: ISO 8601-1:2019; RFC 3339; RFC 5322 section 3.3; the military time-zone letters of
    ACP 121 / the US DoD (A = UTC+1 ... M = UTC+12, N = UTC-1 ... Y = UTC-12, Z = UTC). No DOM, no network. */
 (function (root, factory) {
   var tz = (typeof module === "object" && module.exports) ? require("./timezone.js") : (root.DD && root.DD.timezone);
@@ -19,6 +21,17 @@
   var MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
     january: 1, february: 2, march: 3, april: 4, june: 6, july: 7, august: 8, september: 9, october: 10,
     november: 11, december: 12 };
+
+  /** RFC 5322 section 4.3, obs-zone: the North American abbreviations mail headers still carry, in minutes east
+   *  of UTC. They are read only after a month-name date (the RFC 5322 form), never after an ISO 8601 one. */
+  var US_ZONES = { EST: -300, EDT: -240, CST: -360, CDT: -300, MST: -420, MDT: -360, PST: -480, PDT: -420 };
+  function usZone(s, notes) {
+    var k = String(s || "").trim().toUpperCase();
+    if (!Object.prototype.hasOwnProperty.call(US_ZONES, k)) return undefined;
+    var off = US_ZONES[k];
+    notes.push(k + " read as the North American zone, UTC-0" + (-off / 60) + ":00 (RFC 5322 section 4.3).");
+    return off;
+  }
 
   /** Military zone letter to minutes east of UTC. J (the observer's local time) has no fixed offset. */
   function militaryOffset(letter) {
@@ -62,6 +75,8 @@
 
   /** Build the instant from wall-clock fields and either an explicit offset or the source zone. */
   function finish(f, offset, sourceZone, kind, notes) {
+    if (f.s === 60) throw new Error("Seconds of 60 mark a leap second (such as 2016-12-31T23:59:60Z), which has " +
+      "no place in Unix time or in a browser's clock. Write 23:59:59, or 00:00:00 of the next day.");
     tz.checkWall(f.y, f.mo, f.d, f.h, f.mi, f.s);
     if (offset !== undefined) {
       if (isNaN(offset)) throw new Error("The zone at the end is not one this reads (use Z, UTC or an offset like -05:00).");
@@ -119,7 +134,9 @@
         var mo = MONTHS[monthName.toLowerCase()];
         if (!mo) throw new Error("Unknown month " + monthName + ".");
         var c = hm(m[4] || 0, m[5] || 0, m[6], m[7]);
-        return finish({ y: +m[3], mo: mo, d: +day, h: c[0], mi: c[1], s: c[2] }, zoneText(m[8]), src, "Month name", notes);
+        var us = usZone(m[8], notes);
+        return finish({ y: +m[3], mo: mo, d: +day, h: c[0], mi: c[1], s: c[2] }, us !== undefined ? us : zoneText(m[8]),
+          src, "Month name", notes);
       }
       // Numeric dates with slashes, dots or dashes and a 4-digit year last.
       if ((m = new RegExp("^(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4})" + TIME + "$", "i").exec(s))) {

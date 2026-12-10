@@ -48,6 +48,7 @@
 
   function drawMap() {
     if (layer) { map.removeLayer(layer); layer = null; }
+    TB.$("showOnMap").hidden = true;
     if (!last || !last.gps) return;
     var g = last.gps;
     var parts = [L.circleMarker([g.lat, g.lon], { radius: 7, color: "#ffffff", weight: 2, fillColor: "#c2410c", fillOpacity: 0.9 })
@@ -55,7 +56,9 @@
     var line = G.directionLine(g, 0.3);
     if (line) parts.push(L.polyline(line, { color: "#c2410c", weight: 3 }));
     layer = L.featureGroup(parts).addTo(map);
-    map.setView([g.lat, g.lon], 16);
+    // The map stays where it is. Zooming to the position asks OpenStreetMap for the tiles of that place, which
+    // tells it where the photo was taken, so that waits for the Show on map button.
+    TB.$("showOnMap").hidden = false;
   }
 
   function handle(file) {
@@ -111,6 +114,9 @@
 
   TB.ready(function () {
     map = L.map("map", { worldCopyJump: false }).setView([20, 0], 2);
+    TB.$("showOnMap").addEventListener("click", function () {
+      if (last && last.gps) map.setView([last.gps.lat, last.gps.lon], 16);
+    });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors"

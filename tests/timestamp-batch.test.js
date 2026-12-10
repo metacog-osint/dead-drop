@@ -87,3 +87,27 @@ test("batch: bad lines are kept with a reason", () => {
   assert.equal(all.rows[0].out[1], "2025-10-26 09:30:00 CDT");
   assert.throws(() => B.convertAll("x", { sourceZone: "Not/AZone" }));
 });
+
+test("batch: RFC 5322 obsolete US zones, and a reason for the leap second", () => {
+  // RFC 5322 section 4.3: EST = -0500, EDT = -0400, CST = -0600, CDT = -0500, MST = -0700, MDT = -0600,
+  // PST = -0800, PDT = -0700. By hand: 14:30:00 EST = 19:30:00Z; 14:30 PDT = 21:30Z; 08:00 CST = 14:00Z.
+  const est = read("Sun, 26 Oct 2025 14:30:00 EST");
+  assert.equal(est.ok, true, est.error);
+  assert.equal(est.ms, Z("2025-10-26T19:30:00Z"));
+  assert.ok(est.notes.some((n) => /EST/.test(n) && /UTC-05:00/.test(n)), est.notes.join(" | "));
+  assert.equal(read("26 Oct 2025 14:30 PDT").ms, Z("2025-10-26T21:30:00Z"));
+  assert.equal(read("Jan 5, 2026 8:00 am cst").ms, Z("2026-01-05T14:00:00Z"));
+  const offs = { EST: 5, EDT: 4, CST: 6, CDT: 5, MST: 7, MDT: 6, PST: 8, PDT: 7 };
+  for (const [z, h] of Object.entries(offs)) {
+    assert.equal(read("1 Jul 2025 00:00:00 " + z).ms, Z("2025-07-01T00:00:00Z") + h * 3600000, z);
+  }
+  // Only after a month-name date. An ISO 8601 line takes Z, UTC or a numeric offset, as before.
+  assert.equal(read("2025-10-26 14:30 EST").ok, false);
+  assert.equal(read("26 Oct 2025 14:30 XYZ").ok, false);
+  // RFC 3339 allows second 60 for a leap second; no Unix time stands for it, so it is refused with that reason.
+  for (const s of ["2016-12-31T23:59:60Z", "31 Dec 2016 23:59:60 +0000"]) {
+    const leap = read(s);
+    assert.equal(leap.ok, false, s);
+    assert.match(leap.error, /leap second/, s);
+  }
+});
