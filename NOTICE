@@ -7,7 +7,7 @@ Third-party and shared files in this repository keep their own licences:
   The Intelligence Company's shared site scripts, MIT.
   Canonical copies: site/shared/ in github.com/metacog-osint/theintelligence-company.
 
-Libraries the tool pages load from public CDNs (not copied into this repository):
+Libraries the tool pages use. Leaflet, satellite.js, mgrs, Exif.js, JSZip and html2canvas are copied unchanged into site/vendor/ (so the pages load no outside code); SunCalc and Chart.js are listed for the code in site/lib that is derived from them:
 
 - Leaflet 1.9.4, BSD-2-Clause, (c) 2010-2023 Leaflet contributors. https://github.com/Leaflet/Leaflet
 - satellite.js 5.0.0, MIT, (c) 2013 Shashwat Kandadai and UCSC. https://github.com/shashwatak/satellite-js

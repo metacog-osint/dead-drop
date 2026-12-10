@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RF Source Triangulation · Dead Drop Toolbox</title>
 <meta name="description" content="Estimate where a radio transmitter is from bearings or arrival-time differences at several receivers, with an error ellipse.">
@@ -9,12 +10,12 @@
 <link rel="stylesheet" href="../toolbox.css">
 <link rel="stylesheet" href="../tic-time.css">
 <link rel="stylesheet" href="../tic-nav.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="rf-source-triangulation-tool.css">
 <script src="../tic-time.js"></script>
 <script src="../tic-nav.js" defer></script>
 <script src="../toolbox.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="../vendor/leaflet/leaflet.js"></script>
 <script src="../lib/rf-triangulation.js"></script>
 <script src="rf-source-triangulation-tool.js" defer></script>
 </head>
@@ -109,7 +110,7 @@
       one biases the fix. The sphere differs from the true ellipsoid by up to about 0.3% in distance. A fix from
       noisy bearings can sit off the true position by more than the ellipse when errors are biased. Treat the
       result as a search area, not a location.</p>
-    <p>The map uses OpenStreetMap tiles, loaded from tile.openstreetmap.org; Leaflet 1.9.4 is loaded from unpkg.com.
+    <p>The map uses OpenStreetMap tiles, loaded from tile.openstreetmap.org; Leaflet 1.9.4 is served from this site.
       No measurement you enter leaves your browser.</p>
     <p class="small muted">References: Chris Veness, "Calculate distance, bearing and more between latitude/longitude
       points", movable-type.co.uk (intersection of two paths, cross-track distance); R. G. Stansfield, "Statistical

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coordinate Converter · Dead Drop Toolbox</title>
 <meta name="description" content="Convert latitude and longitude between decimal degrees, degrees-minutes-seconds and degrees-decimal-minutes, and to UTM and MGRS grid references.">
@@ -12,7 +13,7 @@
 <script src="../tic-time.js"></script>
 <script src="../tic-nav.js" defer></script>
 <script src="../toolbox.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mgrs@1.0.0/dist/mgrs.min.js" integrity="sha384-K7JFTkvfohKIXBRmUcvTKo5UjrVEx3XkNYCe2NMx5CjESWxArZ0B0w71Pl/C/AbY" crossorigin="anonymous"></script>
+<script src="../vendor/mgrs.min.js"></script>
 <script src="../lib/coordinate-converter.js"></script>
 <script src="coordinate-converter.js" defer></script>
 </head>
@@ -76,7 +77,7 @@
       (five digits each way). The digits are cut off, not rounded, so the reference names the square the point is
       in. An MGRS reference names a square, not a point: a ten-digit reference is a 1 m square, an eight-digit one a
       10 m square, and so on. Reading an MGRS reference back uses the open-source mgrs library (version 1.0.0,
-      loaded from cdn.jsdelivr.net), which gives the centre of the square.</p>
+      served from this site), which gives the centre of the square.</p>
     <p><strong>Limits.</strong> Datum: everything is WGS 84. A position taken from an old paper map on another datum
       can be off by tens to hundreds of metres. No network service is used apart from loading the mgrs library.</p>
     <p class="small muted">References: J. P. Snyder, <em>Map Projections: A Working Manual</em>, USGS Professional

@@ -77,7 +77,7 @@
     reader.onload = function () {
       var tags = null;
       if (!window.EXIF || !window.EXIF.readFromBinaryFile) {
-        TB.message("msg", "Exif.js did not load (cdn.jsdelivr.net may be blocked), so the metadata cannot be read.", "error");
+        TB.message("msg", "Exif.js did not load, so the metadata cannot be read.", "error");
       } else {
         try { tags = window.EXIF.readFromBinaryFile(reader.result); } catch (e) {
           TB.message("msg", "The EXIF block is damaged and could not be read: " + e.message, "error");

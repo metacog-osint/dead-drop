@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Image Metadata Extractor · Dead Drop Toolbox</title>
 <meta name="description" content="Read the EXIF metadata in a JPEG photo in your browser: GPS position, dates, camera and exposure settings. The image is never uploaded.">
@@ -13,7 +14,7 @@
 <script src="../tic-time.js"></script>
 <script src="../tic-nav.js" defer></script>
 <script src="../toolbox.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/exif-js@2.3.0/exif.js" integrity="sha384-mjCisVk+9cQGYprByJbHxzwFO7BVEgR6iCftsCqnmHNKA8uzLYoRng5h1qKMvHjp" crossorigin="anonymous"></script>
+<script src="../vendor/exif.js"></script>
 <script src="../lib/image-metadata.js"></script>
 <script src="image-metadata-extractor.js" defer></script>
 </head>
@@ -86,8 +87,8 @@
     <p><strong>Limits.</strong> Metadata is easy to edit, strip or forge, so treat it as a lead to check, not proof. A
       phone's GPS fix can be tens of metres out (more indoors), or old if the fix was stale. Exif.js does not read
       the Exif 2.31 time-offset tags, maker notes, XMP, PNG, HEIC or WebP metadata. The map links open OpenStreetMap or
-      Google Maps in a new tab and send them the coordinates in the link; nothing is sent unless you follow one. The
-      only other request this page makes is to load Exif.js from cdn.jsdelivr.net.</p>
+      Google Maps in a new tab and send them the coordinates in the link; nothing is sent unless you follow one. Exif.js
+      is served from this site, so the page makes no other request.</p>
     <p class="small muted">Reference: CIPA DC-008, <em>Exchangeable image file format for digital still cameras:
       Exif Version 2.32</em>, sections 4.6.5 (Exif tags) and 4.6.6 (GPS tags). Test:
       <code>tests/image-metadata.test.js</code> (40° 26′ 46.302″ N, 79° 58′ 56.484″ W gives 40.446195, −79.982357).</p>
