@@ -172,7 +172,7 @@
       }).addTo(map);
       layer = L.layerGroup().addTo(map);
     } else {
-      TB.$("map").textContent = "The map library (Leaflet, from unpkg.com) did not load, so nothing can be drawn. The decoding below still works.";
+      TB.$("map").textContent = "The map library (Leaflet) did not load, so nothing can be drawn. The decoding below still works.";
     }
     TB.$("form").addEventListener("submit", function (ev) { ev.preventDefault(); run(); });
     TB.$("showall").addEventListener("click", function () { showAll = !showAll; renderGeom(); });

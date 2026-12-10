@@ -107,7 +107,7 @@
     var name = file.name || "file";
     var fail = function (e) { TB.message("msg", e && e.message ? e.message : "The file could not be read.", "error"); };
     if (/\.kmz$/i.test(name)) {
-      if (!window.JSZip) return fail(new Error("JSZip did not load (cdnjs.cloudflare.com may be blocked), so a KMZ cannot be opened."));
+      if (!window.JSZip) return fail(new Error("JSZip did not load, so a KMZ cannot be opened."));
       window.JSZip.loadAsync(file).then(function (zip) {
         var entry = K.pickKmlEntry(Object.keys(zip.files));
         if (!entry) throw new Error("This KMZ holds no KML file.");

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Satellite Conjunction Analysis · Dead Drop Toolbox</title>
 <meta name="description" content="Screens two satellites' element sets for close approaches in a time window: when they pass closest, how close, and how fast.">
@@ -13,7 +14,7 @@
 <script src="../tic-time.js"></script>
 <script src="../tic-nav.js" defer></script>
 <script src="../toolbox.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js" integrity="sha384-e6V1JVpc+kVNTxT0gEOla7yL4c92Romsw7itPoipfzHbEjzUwPhTv6oeVDMHHzqT" crossorigin="anonymous"></script>
+<script src="../vendor/satellite.min.js"></script>
 <script src="../lib/tle-analyzer.js"></script>
 <script src="../lib/conjunction.js"></script>
 <script src="satellite-conjunction-analysis.js" defer></script>

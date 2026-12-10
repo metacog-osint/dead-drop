@@ -13,26 +13,43 @@ const SITE = path.join(__dirname, "..", "site");
 const pages = [path.join(SITE, "index.html")].concat(
   fs.readdirSync(path.join(SITE, "tools")).filter((f) => f.endsWith(".html")).map((f) => path.join(SITE, "tools", f)));
 
-test("pages: every script and stylesheet from another host has an integrity digest", () => {
-  const digests = new Map();
-  let found = 0;
+test("pages: no script or stylesheet comes from another host, and each page carries a CSP", () => {
   for (const page of pages) {
     const html = fs.readFileSync(page, "utf8");
-    const tags = html.match(/<script\b[^>]*\bsrc="https?:\/\/[^>]*>|<link\b[^>]*\bhref="https?:\/\/[^>]*>/g) || [];
-    for (const tag of tags) {
-      if (tag.startsWith("<link") && !/rel="stylesheet"/.test(tag)) continue;
-      found++;
-      const where = path.basename(page) + ": " + tag;
-      const url = /(?:src|href)="([^"]+)"/.exec(tag)[1];
-      const sri = /\bintegrity="(sha384-[A-Za-z0-9+/]{64})"/.exec(tag);
-      assert.ok(sri, "no sha384 integrity attribute, " + where);
-      assert.match(tag, /\bcrossorigin="anonymous"/, where);
-      assert.match(url, /@\d+\.\d+\.\d+\/|\/\d+\.\d+\.\d+\//, "the URL names no exact version, " + where);
-      if (digests.has(url)) assert.equal(sri[1], digests.get(url), "a different digest for the same URL, " + where);
-      digests.set(url, sri[1]);
+    const where = path.basename(page);
+    assert.equal((html.match(/<script\b[^>]*\bsrc="https?:\/\//g) || []).length, 0, "outside script, " + where);
+    assert.equal((html.match(/<link\b[^>]*\bhref="https?:\/\/[^>]*rel="stylesheet"|<link\b[^>]*rel="stylesheet"[^>]*\bhref="https?:\/\//g) || []).length, 0, "outside stylesheet, " + where);
+    const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html);
+    assert.ok(m, "no CSP meta tag, " + where);
+    assert.match(m[1], /(^|; )script-src 'self'(;|$)/, where);
+    assert.match(m[1], /(^|; )object-src 'none'(;|$)/, where);
+    assert.doesNotMatch(m[1], /unsafe-eval|script-src[^;]*unsafe-inline/, where);
+    assert.ok(html.indexOf("Content-Security-Policy") < html.indexOf("<script"), "CSP comes after a script, " + where);
+  }
+});
+
+test("pages: the vendored libraries are the exact files the pages were first checked against", () => {
+  const want = {
+    "leaflet/leaflet.css": "sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H",
+    "leaflet/leaflet.js": "sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH",
+    "exif.js": "sha384-mjCisVk+9cQGYprByJbHxzwFO7BVEgR6iCftsCqnmHNKA8uzLYoRng5h1qKMvHjp",
+    "mgrs.min.js": "sha384-K7JFTkvfohKIXBRmUcvTKo5UjrVEx3XkNYCe2NMx5CjESWxArZ0B0w71Pl/C/AbY",
+    "satellite.min.js": "sha384-e6V1JVpc+kVNTxT0gEOla7yL4c92Romsw7itPoipfzHbEjzUwPhTv6oeVDMHHzqT",
+    "html2canvas.min.js": "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H",
+    "jszip.min.js": "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"
+  };
+  const root = path.join(SITE, "vendor");
+  for (const f of Object.keys(want)) {
+    const d = "sha384-" + require("node:crypto").createHash("sha384").update(fs.readFileSync(path.join(root, f))).digest("base64");
+    assert.equal(d, want[f], f + " differs from the checked copy");
+  }
+  // every local script/stylesheet a page names exists
+  for (const page of pages) {
+    const html = fs.readFileSync(page, "utf8");
+    for (const m of html.matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="([^"#:]+\.(?:js|css))"/g)) {
+      assert.ok(fs.existsSync(path.join(path.dirname(page), m[1])), path.basename(page) + " names missing " + m[1]);
     }
   }
-  assert.ok(found > 0, "no outside scripts found: the pattern no longer matches the pages");
 });
 
 test("pages: the photo geocoder zooms to the recorded position only when asked", () => {

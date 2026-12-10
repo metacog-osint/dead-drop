@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://celestrak.org; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TLE Analyzer · Dead Drop Toolbox</title>
 <meta name="description" content="Reads a satellite's two-line element set field by field, checks it, and works out the orbit's period, size and height. Can look up current element sets from CelesTrak.">
@@ -12,7 +13,7 @@
 <script src="../tic-time.js"></script>
 <script src="../tic-nav.js" defer></script>
 <script src="../toolbox.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js" integrity="sha384-e6V1JVpc+kVNTxT0gEOla7yL4c92Romsw7itPoipfzHbEjzUwPhTv6oeVDMHHzqT" crossorigin="anonymous"></script>
+<script src="../vendor/satellite.min.js"></script>
 <script src="../lib/tle-analyzer.js"></script>
 <script src="../lib/satellite-visibility.js"></script>
 <script src="tle-analyzer.js" defer></script>
