@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://marine-api.open-meteo.com https://archive-api.open-meteo.com https://ll.thespacedevs.com https://services.swpc.noaa.gov https://mesonet.agron.iastate.edu; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://marine-api.open-meteo.com https://archive-api.open-meteo.com https://ll.thespacedevs.com https://services.swpc.noaa.gov https://mesonet.agron.iastate.edu https://cloudflareinsights.com; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Past Weather · Dead Drop Toolbox</title>
 <meta name="description" content="Weather at a past time and place: hourly ERA5 reanalysis from Open-Meteo and airport METAR reports from the Iowa Environmental Mesonet, decoded, with humidity, wind chill and heat index.">
@@ -192,5 +192,6 @@
   </details>
 </main>
 <footer class="foot"><div class="wrap">Dead Drop Toolbox. Runs in your browser. Your place and time are sent to Open-Meteo, and your station identifier to the Iowa Environmental Mesonet, only when you press their buttons; your inputs stay in this browser.</div></footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b57ed2949a6842e5a45837b0b6f8aef2"}'></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 //   1. A script or stylesheet loaded from another host carries Subresource Integrity (W3C SRI: an integrity
 //      attribute with a sha384 digest, and crossorigin="anonymous"), so the browser refuses a file that is not
 //      byte for byte the one the page was written against. The same URL has the same digest on every page.
+//      The page view counter is the exception: Cloudflare updates that file in place, so it has no fixed digest.
 //   2. The photo geocoder does not move the map to the photo's recorded position by itself. Zooming there asks the
 //      tile server for the tiles of that place, so it waits for the Show on map button.
 const test = require("node:test");
@@ -13,15 +14,18 @@ const SITE = path.join(__dirname, "..", "site");
 const pages = [path.join(SITE, "index.html")].concat(
   fs.readdirSync(path.join(SITE, "tools")).filter((f) => f.endsWith(".html")).map((f) => path.join(SITE, "tools", f)));
 
-test("pages: no script or stylesheet comes from another host, and each page carries a CSP", () => {
+test("pages: only the page view counter comes from another host, and each page carries a CSP that allows it", () => {
   for (const page of pages) {
     const html = fs.readFileSync(page, "utf8");
     const where = path.basename(page);
-    assert.equal((html.match(/<script\b[^>]*\bsrc="https?:\/\//g) || []).length, 0, "outside script, " + where);
+    assert.deepEqual([...html.matchAll(/<script\b[^>]*\bsrc="(https?:\/\/[^"]+)"/g)].map((s) => s[1]),
+      ["https://static.cloudflareinsights.com/beacon.min.js"], "one page view counter and no other outside script, " + where);
+    assert.match(html, /data-cf-beacon='\{"token": "[0-9a-f]{32}"\}'><\/script>\s*<\/body>/, where);
     assert.equal((html.match(/<link\b[^>]*\bhref="https?:\/\/[^>]*rel="stylesheet"|<link\b[^>]*rel="stylesheet"[^>]*\bhref="https?:\/\//g) || []).length, 0, "outside stylesheet, " + where);
     const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html);
     assert.ok(m, "no CSP meta tag, " + where);
-    assert.match(m[1], /(^|; )script-src 'self'(;|$)/, where);
+    assert.match(m[1], /(^|; )script-src 'self' https:\/\/static\.cloudflareinsights\.com(;|$)/, where);
+    assert.match(m[1], /connect-src [^;]*https:\/\/cloudflareinsights\.com(;|$)/, where);
     assert.match(m[1], /(^|; )object-src 'none'(;|$)/, where);
     assert.doesNotMatch(m[1], /unsafe-eval|script-src[^;]*unsafe-inline/, where);
     assert.ok(html.indexOf("Content-Security-Policy") < html.indexOf("<script"), "CSP comes after a script, " + where);
