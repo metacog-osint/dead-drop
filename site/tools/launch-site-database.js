@@ -244,7 +244,7 @@
       list.map(function (x) {
         var l = x.launch, b = TB.el("button", { type: "button", text: x.site.name });
         b.addEventListener("click", function () { select(x.site.id, true); });
-        return [l.netMs === null ? "–" : TB.time(l.netMs), l.name, l.vehicle || "–", b, l.padName || "–", l.status || "–",
+        return [l.netMs === null ? "–" : TB.time(l.netMs, { year: true }), l.name, l.vehicle || "–", b, l.padName || "–", l.status || "–",
           l.weatherProbability === null ? "–" : l.weatherProbability + " %"];
       }));
     setScroll("ll2Wrap", "ll2All", list.length);
