@@ -20,7 +20,7 @@ test("pages: only the page view counter comes from another host, and each page c
     const where = path.basename(page);
     assert.deepEqual([...html.matchAll(/<script\b[^>]*\bsrc="(https?:\/\/[^"]+)"/g)].map((s) => s[1]),
       ["https://static.cloudflareinsights.com/beacon.min.js"], "one page view counter and no other outside script, " + where);
-    assert.match(html, /data-cf-beacon='\{"token": "[0-9a-f]{32}"\}'><\/script>\s*<\/body>/, where);
+    assert.match(html, /data-cf-beacon='\{"token": "[0-9a-f]{32}", "spa": false\}'><\/script>\s*<\/body>/, where);
     assert.equal((html.match(/<link\b[^>]*\bhref="https?:\/\/[^>]*rel="stylesheet"|<link\b[^>]*rel="stylesheet"[^>]*\bhref="https?:\/\//g) || []).length, 0, "outside stylesheet, " + where);
     const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html);
     assert.ok(m, "no CSP meta tag, " + where);
